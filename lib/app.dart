@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:shob_now_app/core/utils/constants/colors.dart';
+import 'package:shob_now_app/core/utils/sizer.dart';
+import 'package:shob_now_app/routes/app_routes.dart';
+
+class ShobNowApp extends StatelessWidget {
+  const ShobNowApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'ShobNow',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          secondary: AppColors.accent,
+          surface: AppColors.surface,
+          error: AppColors.error,
+        ),
+        fontFamily: 'Roboto',
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.ink,
+          elevation: 0,
+          centerTitle: false,
+        ),
+      ),
+      routerConfig: AppRoute.router,
+      builder: (context, child) =>
+          ResponsiveWrapper(child: child ?? const SizedBox.shrink()),
+    );
+  }
+}
+
+class ResponsiveWrapper extends StatelessWidget {
+  const ResponsiveWrapper({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Sizer.init(context);
+    if (MediaQuery.sizeOf(context).width > 720) {
+      return const Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(28),
+            child: Text(
+              'ShobNow is designed for mobile screens. Please open it on a phone-sized display.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.ink, fontSize: 16),
+            ),
+          ),
+        ),
+      );
+    }
+    return child;
+  }
+}

@@ -1,0 +1,496 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
+import 'package:shob_now_app/core/utils/constants/colors.dart';
+import 'package:shob_now_app/core/utils/sizer.dart';
+import 'package:shob_now_app/features/cart/controllers/cart_controller.dart';
+import 'package:shob_now_app/features/catalog/models/store_product.dart';
+import 'package:shob_now_app/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:shob_now_app/routes/app_routes.dart';
+
+class StorefrontHeader extends StatelessWidget {
+  const StorefrontHeader({super.key, this.showBack = false, this.title});
+
+  final bool showBack;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = Get.find<CartController>();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 12.h),
+      child: Row(
+        children: [
+          if (showBack)
+            _RoundIconButton(
+              icon: Icons.arrow_back_rounded,
+              onTap: () => context.pop(),
+            )
+          else
+            Image.asset(
+              'assets/images/brand/shobnow-logo.png',
+              width: 94.w,
+              height: 42.h,
+              fit: BoxFit.contain,
+            ),
+          if (title != null) ...[
+            Expanded(
+              child: Text(
+                title!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ] else ...[
+            const Spacer(),
+            _RoundIconButton(
+              icon: Icons.favorite_border_rounded,
+              iconColor: Colors.black.withValues(alpha: 0.5),
+              onTap: () => context.go(AppRoute.wishlistScreen),
+            ),
+            8.horizontalSpace,
+            Obx(
+              () => _RoundIconButton(
+                icon: Icons.shopping_bag_outlined,
+                iconColor: Colors.black.withValues(alpha: 0.5),
+                badge: cart.itemCount == 0 ? null : '${cart.itemCount}',
+                onTap: () => context.push(AppRoute.cartScreen),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({
+    required this.icon,
+    required this.onTap,
+    this.badge,
+    this.iconColor = AppColors.ink,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? badge;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 42.w,
+          height: 42.w,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Icon(icon, size: 22.r, color: iconColor),
+              if (badge != null)
+                Positioned(
+                  right: 0,
+                  top: -1,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 5.w,
+                      vertical: 2.h,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      badge!,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SearchBarButton extends StatelessWidget {
+  const SearchBarButton({super.key, this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF7F3F6),
+      borderRadius: BorderRadius.circular(16.r),
+      child: InkWell(
+        onTap: onTap ?? () => context.push(AppRoute.searchScreen),
+        borderRadius: BorderRadius.circular(16.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 14.h),
+          child: Row(
+            children: [
+              Icon(Icons.search_rounded, size: 22.r, color: AppColors.ink),
+              10.horizontalSpace,
+              Expanded(
+                child: Text(
+                  'Search beauty, skincare, jewelry…',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.sp, color: AppColors.muted),
+                ),
+              ),
+              Icon(Icons.tune_rounded, size: 19.r, color: AppColors.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
+    required this.title,
+    super.key,
+    this.action,
+    this.onTap,
+    this.titleColor = AppColors.ink,
+  });
+
+  final String title;
+  final String? action;
+  final VoidCallback? onTap;
+  final Color titleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 25.h, 20.w, 13.h),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 19.sp,
+                fontWeight: FontWeight.w800,
+                color: titleColor,
+              ),
+            ),
+          ),
+          if (action != null)
+            TextButton(
+              onPressed: onTap,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                padding: EdgeInsets.zero,
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    action!,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                  Icon(CupertinoIcons.arrow_right, size: 17.r),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class ProductCard extends StatelessWidget {
+  const ProductCard({
+    required this.product,
+    super.key,
+    this.width = 168,
+    this.compact = false,
+  });
+
+  final StoreProduct product;
+  final double width;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final wishlist = Get.find<WishlistController>();
+    final cart = Get.find<CartController>();
+    return GestureDetector(
+      onTap: () => context.push(
+        AppRoute.productPath(product.slug.isEmpty ? product.id : product.slug),
+      ),
+      child: Container(
+        width: width.w,
+        padding: EdgeInsets.all(9.r),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(19.r),
+          border: Border.all(
+            color: AppColors.primaryBorder.withValues(alpha: .72),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: .045),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14.r),
+                  child: StoreImage(
+                    path: product.image,
+                    height: compact ? 125 : 145,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                if (product.hasDiscount)
+                  Positioned(
+                    left: 7.w,
+                    top: 7.h,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF9F7CF0),
+                        borderRadius: BorderRadius.circular(30.r),
+                      ),
+                      child: Text(
+                        '-${product.discountPercent}%',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  right: 6.w,
+                  top: 6.h,
+                  child: Obx(() {
+                    final saved = wishlist.contains(product.id);
+                    return Material(
+                      color: Colors.white.withValues(alpha: .92),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => wishlist.toggle(product),
+                        child: Padding(
+                          padding: EdgeInsets.all(7.r),
+                          child: Icon(
+                            saved
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: saved
+                                ? const Color(0xFFE72C7E)
+                                : Colors.black.withValues(alpha: 0.5),
+                            size: 17.r,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+            9.verticalSpace,
+            Text(
+              product.brand.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: AppColors.muted,
+                letterSpacing: .7,
+                fontSize: 9.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            4.verticalSpace,
+            SizedBox(
+              height: 18.h,
+              child: Text(
+                product.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 12.sp,
+                  height: 1.22,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            6.verticalSpace,
+            Row(
+              children: [
+                Icon(Icons.star_rounded, size: 14.r, color: AppColors.accent),
+                3.horizontalSpace,
+                Text(
+                  product.rating.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  ' (${product.reviewCount})',
+                  style: TextStyle(fontSize: 9.sp, color: AppColors.muted),
+                ),
+              ],
+            ),
+            8.verticalSpace,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    money(product.currentPrice),
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                if (product.hasDiscount)
+                  Text(
+                    money(product.price),
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      color: AppColors.subtle,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(
+              height: 16.h,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  product.stock > 0 ? 'In stock' : 'Out of stock',
+                  style: TextStyle(
+                    color: product.stock > 0
+                        ? const Color(0xFF00BC7D)
+                        : const Color(0xFFF97316),
+                    fontSize: 9.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            8.verticalSpace,
+            SizedBox(
+              width: double.infinity,
+              height: 34.h,
+              child: FilledButton.icon(
+                onPressed: product.stock < 1
+                    ? null
+                    : () {
+                        cart.add(product);
+                        Get.snackbar(
+                          'Added to cart',
+                          product.name,
+                          snackPosition: SnackPosition.BOTTOM,
+                          margin: EdgeInsets.all(14.r),
+                          duration: const Duration(seconds: 2),
+                        );
+                      },
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE72C7E),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(11.r),
+                  ),
+                  padding: EdgeInsets.zero,
+                ),
+                icon: Icon(Icons.shopping_bag_outlined, size: 15.r),
+                label: Text(
+                  'Add to cart',
+                  style: TextStyle(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StoreImage extends StatelessWidget {
+  const StoreImage({
+    required this.path,
+    required this.height,
+    super.key,
+    this.fit = BoxFit.cover,
+  });
+
+  final String path;
+  final double height;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = path.startsWith('http')
+        ? Image.network(
+            path,
+            height: height.h,
+            width: double.infinity,
+            fit: fit,
+            errorBuilder: (_, __, ___) => _fallback(),
+          )
+        : Image.asset(
+            path,
+            height: height.h,
+            width: double.infinity,
+            fit: fit,
+            errorBuilder: (_, __, ___) => _fallback(),
+          );
+    return SizedBox(height: height.h, width: double.infinity, child: child);
+  }
+
+  Widget _fallback() => Container(
+    height: height.h,
+    color: AppColors.primaryLight,
+    child: Icon(
+      Icons.spa_outlined,
+      color: AppColors.primary.withValues(alpha: .65),
+      size: 32.r,
+    ),
+  );
+}
+
+String money(num value) => '৳${value.round().toString()}';
