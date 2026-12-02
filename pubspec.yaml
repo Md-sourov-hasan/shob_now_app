@@ -22,6 +22,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/auth/
     - assets/images/brand/
     - assets/images/brands/
     - assets/images/banners/
