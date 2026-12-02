@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shob_now_app/core/common/widgets/app_snackbar.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
@@ -9,6 +10,7 @@ class ShobNowApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      scaffoldMessengerKey: AppSnackbar.messengerKey,
       title: 'ShobNow',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -30,8 +32,12 @@ class ShobNowApp extends StatelessWidget {
         ),
       ),
       routerConfig: AppRoute.router,
-      builder: (context, child) =>
-          ResponsiveWrapper(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppSnackbar.flushPending();
+        });
+        return ResponsiveWrapper(child: child ?? const SizedBox.shrink());
+      },
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:shob_now_app/core/constants/api_endpoints.dart';
 import 'package:shob_now_app/core/services/api_client.dart';
 import 'package:shob_now_app/features/catalog/models/store_product.dart';
 
@@ -62,8 +63,8 @@ class StorefrontController extends GetxController {
     isLoading.value = true;
     try {
       final values = await Future.wait([
-        _api.get('/products?limit=40&sort=best-selling'),
-        _api.get('/categories'),
+        _api.get(ApiEndpoints.bestSellingProducts),
+        _api.get(ApiEndpoints.categories),
       ]);
       final productData = values[0] is Map ? (values[0] as Map)['data'] : null;
       final categoryData = values[1] is Map ? (values[1] as Map)['data'] : null;

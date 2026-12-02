@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:shob_now_app/core/constants/api_endpoints.dart';
 import 'package:shob_now_app/core/services/api_client.dart';
 import 'package:shob_now_app/features/cart/controllers/cart_controller.dart';
 
@@ -15,7 +16,7 @@ class CheckoutController extends GetxController {
     if (cart.items.isEmpty) return 'Your bag is empty.';
     isSubmitting.value = true;
     try {
-      final result = await _api.post('/orders', {
+      final result = await _api.post(ApiEndpoints.orders, {
         'items': cart.items.values.map((line) => {'productId': line.product.id, 'quantity': line.quantity}).toList(),
         'recipientName': name,
         'recipientPhone': phone,

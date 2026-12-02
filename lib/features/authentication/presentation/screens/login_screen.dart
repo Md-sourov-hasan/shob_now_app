@@ -348,6 +348,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   'Phone number',
                   prefix: Icons.phone_outlined,
                   keyboard: TextInputType.phone,
+                  validator: _validPhone,
                 ),
               _field(
                 _password,
@@ -366,17 +367,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: AppColors.muted,
                   tooltip: _showPassword ? 'Hide password' : 'Show password',
                 ),
-                validator: _validPassword,
+                validator: _isRegister ? _validPassword : _requiredPassword,
               ),
               if (!_isRegister)
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => Get.snackbar(
-                      'Reset password',
-                      'Password reset is handled by email verification.',
-                      snackPosition: SnackPosition.BOTTOM,
-                    ),
+                    onPressed: _requestPasswordReset,
                     style: TextButton.styleFrom(
                       foregroundColor: _loginPink,
                       padding: EdgeInsets.symmetric(horizontal: 4.w),
@@ -600,6 +597,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(color: AppColors.muted, fontSize: 10.sp),
                     ),
                   ),
+                  Center(
+                    child: TextButton(
+                      onPressed: auth.isLoading.value ? null : _resendCode,
+                      child: const Text('Resend verification code'),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -628,13 +631,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     if (!mounted) return;
     if (error != null) {
-      Get.snackbar(
-        _isRegister ? 'Could not create account' : 'Could not sign in',
-        error,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: EdgeInsets.all(14.r),
-        duration: const Duration(seconds: 4),
-      );
       return;
     }
     if (auth.otpType.value == 'ACCOUNT_VERIFY' ||
@@ -655,27 +651,102 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     final type = auth.otpType.value;
-    final error = await auth.verifyCode(_code.text.trim());
-    if (!mounted) return;
-    if (error != null) {
-      Get.snackbar(
-        'Could not verify code',
-        error,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: EdgeInsets.all(14.r),
-      );
-      return;
+    if (type != 'PASSWORD_RESET' || !auth.hasVerifiedPasswordResetCode) {
+      final error = await auth.verifyCode(_code.text.trim());
+      if (!mounted) return;
+      if (error != null) return;
     }
-    if (type == 'LOGIN' && auth.isSignedIn) {
-      context.go(AppRoute.accountScreen);
+    if (type == 'ACCOUNT_VERIFY') {
+      Get.snackbar(
+        'Email verified',
+        'Your account is ready. Sign in to continue.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      context.go(AppRoute.signInScreen);
+    } else if (auth.isSignedIn) {
+      context.go(AppRoute.homeScreen);
+    } else if (type == 'PASSWORD_RESET') {
+      final newPassword = await _promptNewPassword(context);
+      if (newPassword == null || !mounted) return;
+      final resetError = await auth.resetPassword(newPassword);
+      if (!mounted) return;
+      if (resetError != null) return;
+      Get.snackbar('Password updated', 'Sign in with your new password.', snackPosition: SnackPosition.BOTTOM);
+      context.go(AppRoute.signInScreen);
     } else {
       Get.snackbar(
         'Email verified',
         'Your account is ready. Sign in to continue.',
         snackPosition: SnackPosition.BOTTOM,
       );
-      context.go(AppRoute.loginScreen);
+      context.go(AppRoute.signInScreen);
     }
+  }
+
+  Future<void> _resendCode() async {
+    final auth = Get.find<AuthController>();
+    final error = await auth.resendCode();
+    if (!mounted) return;
+    if (error != null) return;
+    Get.snackbar(
+      'Code sent',
+      'Check your email for a new verification code.',
+      snackPosition: SnackPosition.BOTTOM,
+      margin: EdgeInsets.all(14.r),
+    );
+  }
+
+  Future<void> _requestPasswordReset() async {
+    final email = _email.text.trim();
+    if (_validEmail(email) != null) {
+      Get.snackbar(
+        'Enter your email',
+        'Add a valid email address before requesting a password reset.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+    final auth = Get.find<AuthController>();
+    final error = await auth.requestPasswordReset(email);
+    if (!mounted) return;
+    if (error != null) return;
+    _code.clear();
+    context.push(
+      '/verify-login?email=${Uri.encodeComponent(auth.pendingEmail.value)}',
+    );
+  }
+
+  Future<String?> _promptNewPassword(BuildContext context) async {
+    final controller = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Choose a new password'),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'New password'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final value = controller.text;
+              final error = _passwordError(value);
+              if (error != null) {
+                Get.snackbar('Password is too weak', error);
+                return;
+              }
+              Navigator.pop(dialogContext, value);
+            },
+            child: const Text('Update password'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    return password;
   }
 
   Widget _field(
@@ -741,6 +812,25 @@ class _LoginScreenState extends State<LoginScreen> {
           !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())
       ? 'Enter a valid email'
       : null;
-  String? _validPassword(String? value) =>
-      value == null || value.length < 8 ? 'Use at least 8 characters' : null;
+  String? _validPassword(String? value) => _passwordError(value);
+
+  String? _requiredPassword(String? value) =>
+      value == null || value.isEmpty ? 'Enter your password' : null;
+
+  String? _passwordError(String? value) {
+    if (value == null || value.length < 8) return 'Use at least 8 characters';
+    if (!RegExp(r'[a-z]').hasMatch(value)) return 'Add a lowercase letter';
+    if (!RegExp(r'[A-Z]').hasMatch(value)) return 'Add an uppercase letter';
+    if (!RegExp(r'\d').hasMatch(value)) return 'Add a number';
+    if (!RegExp(r'[^A-Za-z0-9\s]').hasMatch(value)) return 'Add a symbol';
+    if (value.length > 72) return 'Use 72 characters or fewer';
+    return null;
+  }
+
+  String? _validPhone(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    return RegExp(r'^(?:01[3-9]\d{8}|\+?8801[3-9]\d{8})$').hasMatch(value.trim())
+        ? null
+        : 'Enter a valid Bangladesh mobile number';
+  }
 }

@@ -26,6 +26,7 @@ class AppRoute {
   static const String cartScreen = '/cart';
   static const String checkoutScreen = '/checkout';
   static const String loginScreen = '/login';
+  static const String signInScreen = '/sign-in';
   static const String assistantScreen = '/assistant';
   static const String splashScreen = '/splash';
 
@@ -133,6 +134,11 @@ class AppRoute {
         path: loginScreen,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, __) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: signInScreen,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, __) => const LoginScreen(key: ValueKey('sign-in-screen')),
       ),
       GoRoute(
         path: '/verify-login',

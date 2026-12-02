@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
+import 'package:shob_now_app/core/constants/api_endpoints.dart';
 import 'package:shob_now_app/core/services/api_client.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
@@ -23,7 +24,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     _orders = _load();
   }
 
-  Future<dynamic> _load() => _api.get('/orders', token: Get.find<AuthController>().accessToken.value);
+  Future<dynamic> _load() => _api.get(ApiEndpoints.orders, token: Get.find<AuthController>().accessToken.value);
 
   @override
   void dispose() {

@@ -210,13 +210,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
     if (!mounted) return;
     if (error != null) {
-      Get.snackbar(
-        'Could not place order',
-        error,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: EdgeInsets.all(14.r),
-        duration: const Duration(seconds: 4),
-      );
       return;
     }
     await showDialog<void>(

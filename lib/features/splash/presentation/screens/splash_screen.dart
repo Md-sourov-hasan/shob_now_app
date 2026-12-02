@@ -1,8 +1,10 @@
-import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
+import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -16,8 +18,7 @@ class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _controller;
   late final AnimationController _loadingController;
-  Timer? _navigationTimer;
-
+  late final AnimationController _orbitController;
   @override
   void initState() {
     super.initState();
@@ -29,15 +30,25 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat();
-    _navigationTimer = Timer(const Duration(milliseconds: 3100), () {
-      if (mounted) context.go(AppRoute.homeScreen);
-    });
+    _orbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+    )..repeat();
+    _routeAfterSplash();
+  }
+
+  Future<void> _routeAfterSplash() async {
+    final sessionFuture = Get.find<AuthController>().restoreSession();
+    await Future<void>.delayed(const Duration(milliseconds: 3100));
+    final isSignedIn = await sessionFuture;
+    if (!mounted) return;
+    context.go(isSignedIn ? AppRoute.homeScreen : AppRoute.loginScreen);
   }
 
   @override
   void dispose() {
-    _navigationTimer?.cancel();
     _loadingController.dispose();
+    _orbitController.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -199,7 +210,7 @@ class _SplashScreenState extends State<SplashScreen>
         children: [
           Positioned(
             left: width * .075,
-            top: height * .30,
+            top: height * .15,
             child: _floatingProduct(
               'assets/images/products/prod-bien-pink.jpg',
               cardWidth,
@@ -209,7 +220,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           Positioned(
             right: width * .08,
-            top: height * .265,
+            top: height * .13,
             child: _floatingProduct(
               'assets/images/products/prod-green-jar.jpg',
               cardWidth,
@@ -219,7 +230,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           Positioned(
             right: width * .12,
-            top: height * .57,
+            top: height * .72,
             child: _floatingProduct(
               'assets/images/products/prod-peach-colvea.jpg',
               cardWidth * .82,
@@ -229,7 +240,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           Positioned(
             left: width * .12,
-            top: height * .59,
+            top: height * .735,
             child: _floatingProduct(
               'assets/images/products/prod-red-jars.jpg',
               cardWidth * .78,
@@ -266,43 +277,37 @@ class _SplashScreenState extends State<SplashScreen>
     double rotation,
     double phase,
   ) {
-    final drift = Tween<Offset>(
-      begin: Offset.zero,
-      end: Offset(0, phase < 1 ? -7 : 7),
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-    return SlideTransition(
-      position: drift,
-      child: FadeTransition(
-        opacity: CurvedAnimation(
-          parent: _controller,
-          curve: Interval(
-            (phase * .17).clamp(0, .45).toDouble(),
-            1,
-            curve: Curves.easeOut,
+    return AnimatedBuilder(
+      animation: _orbitController,
+      builder: (context, child) {
+        final verticalDrift =
+            math.sin((_orbitController.value * math.pi * 2) + phase) * 5;
+        return Transform.translate(
+          offset: Offset(0, verticalDrift),
+          child: child,
+        );
+      },
+      child: Transform.rotate(
+        angle: rotation * 3.14159 / 180,
+        child: Container(
+          width: width,
+          height: width * 1.08,
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.ink.withValues(alpha: .12),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
-        ),
-        child: Transform.rotate(
-          angle: rotation * 3.14159 / 180,
-          child: Container(
-            width: width,
-            height: width * 1.08,
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink.withValues(alpha: .12),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(asset, fit: BoxFit.cover),
-            ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(asset, fit: BoxFit.cover),
           ),
         ),
       ),

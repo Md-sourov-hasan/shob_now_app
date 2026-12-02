@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shob_now_app/core/constants/api_endpoints.dart';
 import 'package:shob_now_app/core/services/api_client.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
@@ -36,7 +37,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     try {
       final historyEnd = _history.length - 1;
       final historyStart = (historyEnd - 8).clamp(0, historyEnd).toInt();
-      final response = await _api.post('/assistant/chat', {
+      final response = await _api.post(ApiEndpoints.assistantChat, {
         'message': text,
         'history': _history.sublist(historyStart, historyEnd),
       });
