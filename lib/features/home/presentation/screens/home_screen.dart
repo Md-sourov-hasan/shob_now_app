@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final store = Get.find<StorefrontController>();
     return Scaffold(
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: 10.h),
+        padding: EdgeInsets.only(bottom: 74.h),
         child: FloatingActionButton(
           tooltip: 'AI Assistant',
           shape: const CircleBorder(),
