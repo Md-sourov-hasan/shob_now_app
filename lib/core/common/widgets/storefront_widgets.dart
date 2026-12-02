@@ -29,7 +29,7 @@ class StorefrontHeader extends StatelessWidget {
             )
           else
             Image.asset(
-              'assets/images/brand/shobnow-logo.png',
+              'assets/images/brand/background-removed-cropped.png',
               width: 94.w,
               height: 42.h,
               fit: BoxFit.contain,

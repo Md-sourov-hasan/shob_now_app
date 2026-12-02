@@ -183,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Row(
           children: [
             Image.asset(
-              'assets/images/brand/shobnow-logo.png',
+              'assets/images/brand/background-removed-cropped.png',
               width: 94.w,
               height: 40.h,
               fit: BoxFit.contain,

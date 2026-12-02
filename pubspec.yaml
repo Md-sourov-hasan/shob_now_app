@@ -31,17 +31,30 @@ flutter:
 
 flutter_native_splash:
   color: "#FDFBF9"
-  image: assets/images/brand/shobnow-logo-splash.png
+  image: assets/images/brand/background-removed-cropped.png
   android_12:
     color: "#FDFBF9"
-    image: assets/images/brand/shobnow-logo-android12.png
+    image: assets/images/brand/background-removed-android12.png
     icon_background_color: "#FDFBF9"
 
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/images/brand/shobnow-launcher-icon.png
+  image_path: assets/images/brand/background-removed-icon.png
   remove_alpha_ios: true
+  background_color_ios: "#FDFBF9"
   adaptive_icon_background: "#FDFBF9"
-  adaptive_icon_foreground: assets/images/brand/shobnow-launcher-foreground.png
-  adaptive_icon_foreground_inset: 0
+  adaptive_icon_foreground: assets/images/brand/background-removed-icon-foreground.png
+  adaptive_icon_foreground_inset: 16
+  web:
+    generate: true
+    image_path: assets/images/brand/background-removed-icon.png
+    background_color: "#FDFBF9"
+    theme_color: "#E72C7E"
+  windows:
+    generate: true
+    image_path: assets/images/brand/background-removed-icon.png
+    icon_size: 48
+  macos:
+    generate: true
+    image_path: assets/images/brand/background-removed-icon.png

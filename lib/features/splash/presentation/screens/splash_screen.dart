@@ -183,21 +183,8 @@ class _SplashScreenState extends State<SplashScreen>
       width: width * .67,
       constraints: const BoxConstraints(maxWidth: 280),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .94),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: .11),
-            blurRadius: 36,
-            spreadRadius: 2,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
       child: Image.asset(
-        'assets/images/brand/shobnow-logo.png',
+        'assets/images/brand/background-removed-cropped.png',
         fit: BoxFit.contain,
         height: width * .28,
         semanticLabel: 'ShobNow',
