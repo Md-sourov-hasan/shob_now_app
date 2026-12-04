@@ -212,17 +212,19 @@ class CartScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    line.product.brand,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w700,
+                  if (line.product.brand.isNotEmpty) ...[
+                    Text(
+                      line.product.brand,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  4.verticalSpace,
+                    4.verticalSpace,
+                  ],
                   Text(
                     line.product.name,
                     maxLines: 2,
@@ -263,7 +265,7 @@ class CartScreen extends StatelessWidget {
                       ),
                       _qtyButton(
                         Icons.add_rounded,
-                        line.quantity >= line.product.stock
+                        line.quantity >= (line.product.stock ?? 0)
                             ? null
                             : () => cart.changeQuantity(line.product.id, 1),
                       ),

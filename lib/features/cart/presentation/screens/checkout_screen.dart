@@ -20,7 +20,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _city = TextEditingController(text: 'Dhaka');
+  final _city = TextEditingController();
   final _email = TextEditingController();
   final _area = TextEditingController();
   late final CheckoutController _checkout;

@@ -26,10 +26,6 @@ flutter:
   assets:
     - assets/images/auth/
     - assets/images/brand/
-    - assets/images/brands/
-    - assets/images/banners/
-    - assets/images/categories/
-    - assets/images/products/
 
 flutter_native_splash:
   color: "#FDFBF9"

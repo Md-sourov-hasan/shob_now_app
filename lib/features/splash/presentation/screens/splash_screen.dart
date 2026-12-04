@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
@@ -18,7 +16,6 @@ class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _controller;
   late final AnimationController _loadingController;
-  late final AnimationController _orbitController;
   @override
   void initState() {
     super.initState();
@@ -29,10 +26,6 @@ class _SplashScreenState extends State<SplashScreen>
     _loadingController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat();
-    _orbitController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
     )..repeat();
     _routeAfterSplash();
   }
@@ -47,7 +40,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _loadingController.dispose();
-    _orbitController.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -203,50 +195,9 @@ class _SplashScreenState extends State<SplashScreen>
   );
 
   Widget _buildOrbit(double width, double height) {
-    final cardWidth = width * .19;
     return IgnorePointer(
       child: Stack(
         children: [
-          Positioned(
-            left: width * .075,
-            top: height * .15,
-            child: _floatingProduct(
-              'assets/images/products/prod-bien-pink.jpg',
-              cardWidth,
-              -10,
-              .2,
-            ),
-          ),
-          Positioned(
-            right: width * .08,
-            top: height * .13,
-            child: _floatingProduct(
-              'assets/images/products/prod-green-jar.jpg',
-              cardWidth,
-              9,
-              .7,
-            ),
-          ),
-          Positioned(
-            right: width * .12,
-            top: height * .72,
-            child: _floatingProduct(
-              'assets/images/products/prod-peach-colvea.jpg',
-              cardWidth * .82,
-              8,
-              1.1,
-            ),
-          ),
-          Positioned(
-            left: width * .12,
-            top: height * .735,
-            child: _floatingProduct(
-              'assets/images/products/prod-red-jars.jpg',
-              cardWidth * .78,
-              -8,
-              1.4,
-            ),
-          ),
           Positioned(
             left: width * .49,
             top: height * .245,
@@ -266,49 +217,6 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _floatingProduct(
-    String asset,
-    double width,
-    double rotation,
-    double phase,
-  ) {
-    return AnimatedBuilder(
-      animation: _orbitController,
-      builder: (context, child) {
-        final verticalDrift =
-            math.sin((_orbitController.value * math.pi * 2) + phase) * 5;
-        return Transform.translate(
-          offset: Offset(0, verticalDrift),
-          child: child,
-        );
-      },
-      child: Transform.rotate(
-        angle: rotation * 3.14159 / 180,
-        child: Container(
-          width: width,
-          height: width * 1.08,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: Colors.white, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: .12),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(asset, fit: BoxFit.cover),
-          ),
-        ),
       ),
     );
   }
