@@ -32,6 +32,7 @@ class ApiEndpoints {
   static const String bestSellingProducts =
       '/products?limit=40&sort=best-selling';
   static const String categories = '/categories';
+  static const String brands = '/brands';
   static const String primaryBanners =
       '/banners?page=1&limit=10&type=PRIMARY&sortDirection=ASC';
 

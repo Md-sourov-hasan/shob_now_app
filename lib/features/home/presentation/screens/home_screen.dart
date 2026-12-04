@@ -7,6 +7,7 @@ import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/features/catalog/controllers/storefront_controller.dart';
+import 'package:shob_now_app/features/home/models/store_brand.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -78,7 +79,8 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _buildCategoryRow(store)),
               SliverToBoxAdapter(child: _buildDealSection(store)),
               SliverToBoxAdapter(child: _buildTopSelling(store)),
-              SliverToBoxAdapter(child: SizedBox(height: 28.h)),
+              SliverToBoxAdapter(child: _buildBrandRow(store)),
+              SliverToBoxAdapter(child: SizedBox(height: 120.h)),
             ],
           ),
         ),
@@ -325,6 +327,39 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   });
 
+  Widget _buildBrandRow(StorefrontController store) => Obx(() {
+    if (store.brands.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeading(
+          title: 'Shop by brand',
+          titleColor: const Color(0xFF000000),
+          action: 'Shop all',
+          onTap: () => context.push('/shop'),
+        ),
+        SizedBox(
+          height: 132.h,
+          child: ListView.separated(
+            padding: EdgeInsets.symmetric(horizontal: 19.w),
+            scrollDirection: Axis.horizontal,
+            itemCount: store.brands.length,
+            separatorBuilder: (_, __) => 11.horizontalSpace,
+            itemBuilder: (context, index) {
+              final brand = store.brands[index];
+              return _BrandCard(
+                brand: brand,
+                onTap: () => context.push(
+                  '/shop?brand=${Uri.encodeQueryComponent(brand.name)}',
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  });
+
   Widget _buildTopSelling(StorefrontController store) => Obx(() {
     if (store.products.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -361,5 +396,95 @@ class _HomeScreenState extends State<HomeScreen> {
       Color(0xFFFFF5D9),
     ];
     return tones[index % tones.length];
+  }
+}
+
+class _BrandCard extends StatelessWidget {
+  const _BrandCard({required this.brand, required this.onTap});
+
+  final StoreBrand brand;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 112.w,
+    child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(17.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17.r),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(9.w, 11.h, 9.w, 8.h),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17.r),
+            border: Border.all(color: AppColors.primaryBorder),
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: brand.logo.isEmpty
+                      ? Container(
+                          width: double.infinity,
+                          color: AppColors.primaryLight,
+                          alignment: Alignment.center,
+                          child: Text(
+                            _brandInitials(brand.name),
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 19.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        )
+                      : Image.network(
+                          brand.logo,
+                          width: double.infinity,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: AppColors.primaryLight,
+                            alignment: Alignment.center,
+                            child: Icon(
+                              Icons.storefront_outlined,
+                              color: AppColors.primary,
+                              size: 25.r,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              7.verticalSpace,
+              Text(
+                brand.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: 10.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              2.verticalSpace,
+              Text(
+                '${brand.productCount} products',
+                maxLines: 1,
+                style: TextStyle(color: AppColors.muted, fontSize: 9.sp),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  String _brandInitials(String name) {
+    final words = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty);
+    return words.take(2).map((word) => word[0].toUpperCase()).join();
   }
 }

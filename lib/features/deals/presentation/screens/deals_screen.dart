@@ -33,7 +33,7 @@ class DealsScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 11.w,
                     mainAxisSpacing: 12.h,
-                    childAspectRatio: .54,
+                    childAspectRatio: .51,
                   ),
                   itemCount: offers.length,
                   itemBuilder: (context, index) =>

@@ -133,7 +133,8 @@ class AppRoute {
       GoRoute(
         path: '/shop',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const ProductListingScreen(),
+        builder: (_, state) =>
+            ProductListingScreen(brandName: state.uri.queryParameters['brand']),
       ),
       GoRoute(
         path: loginScreen,

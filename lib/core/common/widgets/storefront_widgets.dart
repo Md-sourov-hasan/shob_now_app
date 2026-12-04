@@ -336,20 +336,26 @@ class ProductCard extends StatelessWidget {
               ],
             ),
             9.verticalSpace,
-            if (product.brand.isNotEmpty) ...[
-              Text(
-                product.brand.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  letterSpacing: .7,
-                  fontSize: 9.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              4.verticalSpace,
-            ],
+            SizedBox(
+              height: 12.h,
+              child: product.brand.isEmpty
+                  ? null
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        product.brand.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          letterSpacing: .7,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+            ),
+            4.verticalSpace,
             SizedBox(
               height: 18.h,
               child: Text(
@@ -365,66 +371,82 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             6.verticalSpace,
-            if (product.reviewCount > 0)
-              Row(
-                children: [
-                  Icon(Icons.star_rounded, size: 14.r, color: AppColors.accent),
-                  3.horizontalSpace,
-                  Text(
-                    product.rating.toStringAsFixed(1),
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
+            SizedBox(
+              height: 16.h,
+              child: product.reviewCount <= 0
+                  ? null
+                  : Row(
+                      children: [
+                        Icon(
+                          Icons.star_rounded,
+                          size: 14.r,
+                          color: AppColors.accent,
+                        ),
+                        3.horizontalSpace,
+                        Text(
+                          product.rating.toStringAsFixed(1),
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          ' (${product.reviewCount})',
+                          style: TextStyle(
+                            fontSize: 9.sp,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Text(
-                    ' (${product.reviewCount})',
-                    style: TextStyle(fontSize: 9.sp, color: AppColors.muted),
-                  ),
-                ],
-              ),
-            if (product.currentPrice > 0) 8.verticalSpace,
-            if (product.currentPrice > 0)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      money(product.currentPrice),
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+            ),
+            8.verticalSpace,
+            SizedBox(
+              height: 20.h,
+              child: product.currentPrice <= 0
+                  ? null
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            money(product.currentPrice),
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        if (product.hasDiscount)
+                          Text(
+                            money(product.price),
+                            style: TextStyle(
+                              fontSize: 10.sp,
+                              color: AppColors.subtle,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+            SizedBox(
+              height: 16.h,
+              child: product.stock == null
+                  ? null
+                  : Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        product.stock! > 0 ? 'In stock' : 'Out of stock',
+                        style: TextStyle(
+                          color: product.stock! > 0
+                              ? const Color(0xFF00BC7D)
+                              : const Color(0xFFF97316),
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  if (product.hasDiscount)
-                    Text(
-                      money(product.price),
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        color: AppColors.subtle,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                ],
-              ),
-            if (product.stock != null)
-              SizedBox(
-                height: 16.h,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    product.stock! > 0 ? 'In stock' : 'Out of stock',
-                    style: TextStyle(
-                      color: product.stock! > 0
-                          ? const Color(0xFF00BC7D)
-                          : const Color(0xFFF97316),
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+            ),
             8.verticalSpace,
             SizedBox(
               width: double.infinity,
@@ -446,7 +468,7 @@ class ProductCard extends StatelessWidget {
                         );
                       },
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFE72C7E),
+                  backgroundColor: AppColors.cartAction,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(11.r),

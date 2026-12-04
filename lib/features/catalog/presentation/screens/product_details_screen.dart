@@ -326,8 +326,8 @@ class ProductDetailsScreen extends StatelessWidget {
                           );
                         },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
+                    foregroundColor: AppColors.cartAction,
+                    side: const BorderSide(color: AppColors.cartAction),
                     minimumSize: Size(0, 48.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14.r),
@@ -355,7 +355,8 @@ class ProductDetailsScreen extends StatelessWidget {
                           context.push(AppRoute.cartScreen);
                         },
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.cartAction,
+                    foregroundColor: Colors.white,
                     minimumSize: Size(0, 48.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14.r),

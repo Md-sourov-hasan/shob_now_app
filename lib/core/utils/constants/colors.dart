@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const Color primary = Color(0xFFA20E4C);
+  static const Color cartAction = Color(0xFFE72C7E);
   static const Color primaryDeep = Color(0xFF7E0B3B);
   static const Color primaryHover = Color(0xFF7E0B3B);
   static const Color primaryLight = Color(0xFFFEEAF1);
   static const Color primaryPale = Color(0xFFFFF6F9);
   static const Color primaryBorder = Color(0xFFF6E7ED);
   static const Color accent = Color(0xFFF59E0B);
-  static const Color ink = Color(0xFF194185);
+  static const Color ink = Color(0xFF212A31);
   static const Color text = Color(0xFF212A31);
   static const Color muted = Color(0xFF717688);
   static const Color subtle = Color(0xFF9AA3B2);

@@ -3,11 +3,13 @@ import 'package:shob_now_app/core/constants/api_endpoints.dart';
 import 'package:shob_now_app/core/services/api_client.dart';
 import 'package:shob_now_app/features/catalog/models/store_product.dart';
 import 'package:shob_now_app/features/home/models/store_banner.dart';
+import 'package:shob_now_app/features/home/models/store_brand.dart';
 
 class StorefrontController extends GetxController {
   final ApiClient _api = ApiClient();
   final RxList<StoreProduct> products = <StoreProduct>[].obs;
   final RxList<StoreCategory> categories = <StoreCategory>[].obs;
+  final RxList<StoreBrand> brands = <StoreBrand>[].obs;
   final RxList<StoreBanner> banners = <StoreBanner>[].obs;
   final RxBool isLoading = true.obs;
   final RxString searchQuery = ''.obs;
@@ -44,6 +46,7 @@ class StorefrontController extends GetxController {
     isLoading.value = true;
     products.clear();
     categories.clear();
+    brands.clear();
     banners.clear();
     try {
       final response = await _api.get(ApiEndpoints.bestSellingProducts);
@@ -93,6 +96,25 @@ class StorefrontController extends GetxController {
       }
     } catch (_) {
       categories.clear();
+    }
+
+    try {
+      final response = await _api.get(ApiEndpoints.brands);
+      final data = response is Map ? response['data'] : null;
+      if (data is List) {
+        brands.assignAll(
+          data
+              .whereType<Map>()
+              .map((raw) {
+                final json = Map<String, dynamic>.from(raw);
+                final logo = _api.resolveImage(json['logo'] as String?);
+                return StoreBrand.fromJson(json, logo);
+              })
+              .where((brand) => brand.id.isNotEmpty && brand.name.isNotEmpty),
+        );
+      }
+    } catch (_) {
+      brands.clear();
     }
 
     try {
