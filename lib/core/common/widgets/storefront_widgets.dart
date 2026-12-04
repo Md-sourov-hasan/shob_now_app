@@ -7,6 +7,7 @@ import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/features/cart/controllers/cart_controller.dart';
 import 'package:shob_now_app/features/catalog/models/store_product.dart';
 import 'package:shob_now_app/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
 
 class StorefrontHeader extends StatelessWidget {
@@ -51,7 +52,7 @@ class StorefrontHeader extends StatelessWidget {
             _RoundIconButton(
               icon: Icons.favorite_border_rounded,
               iconColor: Colors.black.withValues(alpha: 0.5),
-              onTap: () => context.go(AppRoute.wishlistScreen),
+              onTap: () => _openWishlist(context),
             ),
             8.horizontalSpace,
             Obx(
@@ -66,6 +67,16 @@ class StorefrontHeader extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _openWishlist(BuildContext context) {
+    if (Get.find<AuthController>().isSignedIn) {
+      context.go(AppRoute.wishlistScreen);
+    } else {
+      context.push(
+        '${AppRoute.loginScreen}?returnTo=${Uri.encodeComponent(AppRoute.wishlistScreen)}',
+      );
+    }
   }
 }
 
@@ -304,7 +315,8 @@ class ProductCard extends StatelessWidget {
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: () => wishlist.toggle(product),
+                        onTap: () =>
+                            _toggleFavorite(context, wishlist, product),
                         child: Padding(
                           padding: EdgeInsets.all(7.r),
                           child: Icon(
@@ -447,6 +459,21 @@ class ProductCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _toggleFavorite(
+    BuildContext context,
+    WishlistController wishlist,
+    StoreProduct product,
+  ) {
+    if (Get.find<AuthController>().isSignedIn) {
+      wishlist.toggle(product);
+    } else {
+      wishlist.setPendingFavorite(product);
+      context.push(
+        '${AppRoute.loginScreen}?returnTo=${Uri.encodeComponent(AppRoute.wishlistScreen)}',
+      );
+    }
   }
 }
 

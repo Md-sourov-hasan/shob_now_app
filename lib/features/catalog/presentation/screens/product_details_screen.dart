@@ -6,8 +6,8 @@ import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/features/cart/controllers/cart_controller.dart';
 import 'package:shob_now_app/features/catalog/controllers/storefront_controller.dart';
-import 'package:shob_now_app/features/catalog/models/store_product.dart';
 import 'package:shob_now_app/features/wishlist/controllers/wishlist_controller.dart';
+import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
@@ -49,7 +49,16 @@ class ProductDetailsScreen extends StatelessWidget {
                             shape: const CircleBorder(),
                             child: InkWell(
                               customBorder: const CircleBorder(),
-                              onTap: () => wishlist.toggle(product),
+                              onTap: () {
+                                if (Get.find<AuthController>().isSignedIn) {
+                                  wishlist.toggle(product);
+                                } else {
+                                  wishlist.setPendingFavorite(product);
+                                  context.push(
+                                    '${AppRoute.loginScreen}?returnTo=${Uri.encodeComponent(AppRoute.wishlistScreen)}',
+                                  );
+                                }
+                              },
                               child: Padding(
                                 padding: EdgeInsets.all(10.r),
                                 child: Icon(

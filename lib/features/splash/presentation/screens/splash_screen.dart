@@ -38,11 +38,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _routeAfterSplash() async {
-    final sessionFuture = Get.find<AuthController>().restoreSession();
+    Get.find<AuthController>().restoreSession();
     await Future<void>.delayed(const Duration(milliseconds: 3100));
-    final isSignedIn = await sessionFuture;
     if (!mounted) return;
-    context.go(isSignedIn ? AppRoute.homeScreen : AppRoute.loginScreen);
+    context.go(AppRoute.homeScreen);
   }
 
   @override

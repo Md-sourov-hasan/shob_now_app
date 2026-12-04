@@ -8,6 +8,7 @@ import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
+import 'package:shob_now_app/features/wishlist/controllers/wishlist_controller.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -16,11 +17,13 @@ class LoginScreen extends StatefulWidget {
     this.email,
     this.challengeId,
     this.verification = false,
+    this.returnTo,
   });
 
   final String? email;
   final String? challengeId;
   final bool verification;
+  final String? returnTo;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -636,7 +639,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (auth.otpType.value == 'ACCOUNT_VERIFY' ||
         auth.otpType.value == 'LOGIN') {
       context.push(
-        '/verify-login?email=${Uri.encodeComponent(auth.pendingEmail.value)}&challengeId=${Uri.encodeComponent(auth.challengeId.value)}',
+        '/verify-login?email=${Uri.encodeComponent(auth.pendingEmail.value)}&challengeId=${Uri.encodeComponent(auth.challengeId.value)}&returnTo=${Uri.encodeComponent(widget.returnTo ?? '')}',
       );
     }
   }
@@ -664,7 +667,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       context.go(AppRoute.signInScreen);
     } else if (auth.isSignedIn) {
-      context.go(AppRoute.homeScreen);
+      Get.find<WishlistController>().savePendingFavorite();
+      context.go(widget.returnTo?.isNotEmpty == true ? widget.returnTo! : AppRoute.homeScreen);
     } else if (type == 'PASSWORD_RESET') {
       final newPassword = await _promptNewPassword(context);
       if (newPassword == null || !mounted) return;

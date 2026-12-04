@@ -25,9 +25,9 @@ class AccountScreen extends StatelessWidget {
         ]));
       }))),
       SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 8.h), child: Text('YOUR SHOPPING', style: TextStyle(color: AppColors.muted, fontSize: 10.sp, fontWeight: FontWeight.w800, letterSpacing: 1)))),
-      SliverToBoxAdapter(child: _menu(context, Icons.receipt_long_outlined, 'My orders', 'Track orders and view your purchases', () => auth.isSignedIn ? context.push('/orders') : context.push(AppRoute.loginScreen))),
+      SliverToBoxAdapter(child: _menu(context, Icons.receipt_long_outlined, 'My orders', 'Track orders and view your purchases', () => context.push('/orders'))),
       SliverToBoxAdapter(child: _menu(context, Icons.location_on_outlined, 'Delivery addresses', 'Manage where we deliver', () => _showMessage('Add an address during checkout.'))),
-      SliverToBoxAdapter(child: _menu(context, Icons.favorite_border_rounded, 'Saved favourites', 'Products you have saved', () => context.go(AppRoute.wishlistScreen))),
+      SliverToBoxAdapter(child: _menu(context, Icons.favorite_border_rounded, 'Saved favourites', 'Products you have saved', () => auth.isSignedIn ? context.go(AppRoute.wishlistScreen) : context.push('${AppRoute.loginScreen}?returnTo=${Uri.encodeComponent(AppRoute.wishlistScreen)}'))),
       SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 8.h), child: Text('HELP & SUPPORT', style: TextStyle(color: AppColors.muted, fontSize: 10.sp, fontWeight: FontWeight.w800, letterSpacing: 1)))),
       SliverToBoxAdapter(child: _menu(context, Icons.chat_bubble_outline_rounded, 'Customer support', 'We’re happy to help', () => _showMessage('Contact support@shobnow.com'))),
       SliverToBoxAdapter(child: _menu(context, Icons.security_outlined, 'Privacy & security', 'Your account and personal information', () => _showMessage('Your information is protected.'))),

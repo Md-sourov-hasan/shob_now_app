@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:get/get.dart';
 import 'package:shob_now_app/features/account/presentation/screens/account_screen.dart';
 import 'package:shob_now_app/features/account/presentation/screens/orders_screen.dart';
 import 'package:shob_now_app/features/assistant/presentation/screens/assistant_screen.dart';
 import 'package:shob_now_app/features/authentication/presentation/screens/login_screen.dart';
+import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
 import 'package:shob_now_app/features/bottom_navigation/presentation/screens/bottom_navigation_screen.dart';
 import 'package:shob_now_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:shob_now_app/features/cart/presentation/screens/checkout_screen.dart';
@@ -74,6 +76,9 @@ class AppRoute {
             routes: [
               GoRoute(
                 path: wishlistScreen,
+                redirect: (_, __) => Get.find<AuthController>().isSignedIn
+                    ? null
+                    : '$loginScreen?returnTo=${Uri.encodeComponent(wishlistScreen)}',
                 builder: (_, __) => const WishlistScreen(),
               ),
             ],
@@ -133,7 +138,8 @@ class AppRoute {
       GoRoute(
         path: loginScreen,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const LoginScreen(),
+        builder: (_, state) =>
+            LoginScreen(returnTo: state.uri.queryParameters['returnTo']),
       ),
       GoRoute(
         path: signInScreen,
@@ -146,6 +152,7 @@ class AppRoute {
         builder: (_, state) => LoginScreen(
           email: state.uri.queryParameters['email'],
           challengeId: state.uri.queryParameters['challengeId'],
+          returnTo: state.uri.queryParameters['returnTo'],
           verification: true,
         ),
       ),
