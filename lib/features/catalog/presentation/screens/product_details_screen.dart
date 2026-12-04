@@ -19,43 +19,52 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = Get.find<StorefrontController>();
-    return Obx(() {
-      final product = store.productBySlug(slug);
-      if (product == null) {
-        return Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                const StorefrontHeader(
-                  showBack: true,
-                  title: 'Product details',
-                ),
-                Expanded(
-                  child: Center(
-                    child: store.isLoading.value
-                        ? const CircularProgressIndicator(
-                            color: AppColors.primary,
-                          )
-                        : Text(
-                            'Product data is unavailable.',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 13.sp,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
+    final product = store.productBySlug(slug);
+    if (product != null) {
       return _buildProductDetails(
         context,
         store,
         product,
         Get.find<WishlistController>(),
         Get.find<CartController>(),
+      );
+    }
+
+    return Obx(() {
+      final loadedProduct = store.productBySlug(slug);
+      if (loadedProduct != null) {
+        return _buildProductDetails(
+          context,
+          store,
+          loadedProduct,
+          Get.find<WishlistController>(),
+          Get.find<CartController>(),
+        );
+      }
+
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              const StorefrontHeader(showBack: true, title: 'Product details'),
+              Expanded(
+                child: Center(
+                  child: store.isLoading.value
+                      ? const CircularProgressIndicator(
+                          color: AppColors.primary,
+                        )
+                      : Text(
+                          'Product data is unavailable.',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13.sp,
+                          ),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     });
   }
@@ -220,7 +229,7 @@ class ProductDetailsScreen extends StatelessWidget {
                               money(product.price),
                               style: TextStyle(
                                 color: AppColors.subtle,
-                                fontSize: 13.sp,
+                                fontSize: 12.sp,
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
@@ -273,7 +282,7 @@ class ProductDetailsScreen extends StatelessWidget {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: store.products.length > 1 ? 320.h : 0,
+                height: store.products.length > 1 ? 350.h : 0,
                 child: ListView.separated(
                   padding: EdgeInsets.symmetric(horizontal: 19.w),
                   scrollDirection: Axis.horizontal,
@@ -308,73 +317,132 @@ class ProductDetailsScreen extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed:
-                      product.stock == null ||
-                          product.stock! < 1 ||
-                          product.currentPrice <= 0
-                      ? null
-                      : () {
-                          cart.add(product);
-                          Get.snackbar(
-                            'Added to bag',
-                            product.name,
-                            snackPosition: SnackPosition.BOTTOM,
-                          );
-                        },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.cartAction,
-                    side: const BorderSide(color: AppColors.cartAction),
-                    minimumSize: Size(0, 48.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
+          child: SizedBox(
+            height: 48.h,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Obx(() {
+                    final quantity = cart.items[product.id]?.quantity ?? 0;
+                    if (quantity > 0) {
+                      final canAddMore = product.stock == null
+                          ? true
+                          : quantity < product.stock!;
+                      return Row(
+                        children: [
+                          _quantityButton(
+                            icon: Icons.remove_rounded,
+                            onPressed: () =>
+                                cart.changeQuantity(product.id, -1),
+                          ),
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                '$quantity',
+                                style: TextStyle(
+                                  color: AppColors.ink,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                          _quantityButton(
+                            icon: Icons.add_rounded,
+                            onPressed: canAddMore
+                                ? () => cart.add(product)
+                                : null,
+                          ),
+                        ],
+                      );
+                    }
+
+                    return OutlinedButton(
+                      onPressed:
+                          product.stock == null ||
+                              product.stock! < 1 ||
+                              product.currentPrice <= 0
+                          ? null
+                          : () {
+                              cart.add(product);
+                            },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.cartAction,
+                        side: const BorderSide(color: AppColors.cartAction),
+                        minimumSize: Size(0, 48.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                      ),
+                      child: Text(
+                        'Add to bag',
+                        style: TextStyle(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                10.horizontalSpace,
+                Expanded(
+                  child: FilledButton(
+                    onPressed:
+                        product.stock == null ||
+                            product.stock! < 1 ||
+                            product.currentPrice <= 0
+                        ? null
+                        : () {
+                            cart.add(product);
+                            context.push(AppRoute.cartScreen);
+                          },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.cartAction,
+                      foregroundColor: Colors.white,
+                      minimumSize: Size(0, 48.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    'Add to bag',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w700,
+                    child: Text(
+                      'Buy now',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              10.horizontalSpace,
-              Expanded(
-                child: FilledButton(
-                  onPressed:
-                      product.stock == null ||
-                          product.stock! < 1 ||
-                          product.currentPrice <= 0
-                      ? null
-                      : () {
-                          cart.add(product);
-                          context.push(AppRoute.cartScreen);
-                        },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.cartAction,
-                    foregroundColor: Colors.white,
-                    minimumSize: Size(0, 48.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
-                    ),
-                  ),
-                  child: Text(
-                    'Buy now',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _quantityButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) => SizedBox(
+    width: 34.h,
+    height: 34.h,
+    child: IconButton(
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        backgroundColor: onPressed == null
+            ? AppColors.divider
+            : AppColors.primaryLight,
+        foregroundColor: onPressed == null
+            ? AppColors.subtle
+            : AppColors.cartAction,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+      ),
+      icon: Icon(icon, size: 17.r),
+    ),
+  );
 }

@@ -77,7 +77,7 @@ class CartScreen extends StatelessWidget {
                         onTap: () => context.go(AppRoute.dealsScreen),
                       ),
                       SizedBox(
-                        height: 315.h,
+                        height: 350.h,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: store.products.length,

@@ -451,45 +451,96 @@ class ProductCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: 34.h,
-              child: FilledButton.icon(
-                onPressed:
-                    product.stock == null ||
-                        product.stock! < 1 ||
-                        product.currentPrice <= 0
-                    ? null
-                    : () {
-                        cart.add(product);
-                        Get.snackbar(
-                          'Added to cart',
-                          product.name,
-                          snackPosition: SnackPosition.BOTTOM,
-                          margin: EdgeInsets.all(14.r),
-                          duration: const Duration(seconds: 2),
-                        );
-                      },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.cartAction,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(11.r),
+              child: Obx(() {
+                final quantity = cart.items[product.id]?.quantity ?? 0;
+                if (quantity > 0) {
+                  final canAddMore = product.stock == null
+                      ? true
+                      : quantity < product.stock!;
+                  return Row(
+                    children: [
+                      _cartQuantityButton(
+                        icon: Icons.remove_rounded,
+                        onPressed: () => cart.changeQuantity(product.id, -1),
+                      ),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            '$quantity',
+                            style: TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                      _cartQuantityButton(
+                        icon: Icons.add_rounded,
+                        onPressed: canAddMore ? () => cart.add(product) : null,
+                      ),
+                    ],
+                  );
+                }
+
+                return FilledButton.icon(
+                  onPressed:
+                      product.stock == null ||
+                          product.stock! < 1 ||
+                          product.currentPrice <= 0
+                      ? null
+                      : () {
+                          cart.add(product);
+                        },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.cartAction,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11.r),
+                    ),
+                    padding: EdgeInsets.zero,
                   ),
-                  padding: EdgeInsets.zero,
-                ),
-                icon: Icon(Icons.shopping_bag_outlined, size: 15.r),
-                label: Text(
-                  'Add to cart',
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w700,
+                  icon: Icon(Icons.shopping_bag_outlined, size: 15.r),
+                  label: Text(
+                    'Add to cart',
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ),
+                );
+              }),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _cartQuantityButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+  }) => SizedBox(
+    width: 34.h,
+    height: 34.h,
+    child: IconButton(
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      style: IconButton.styleFrom(
+        backgroundColor: onPressed == null
+            ? AppColors.divider
+            : AppColors.primaryLight,
+        foregroundColor: onPressed == null
+            ? AppColors.subtle
+            : AppColors.cartAction,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+      ),
+      icon: Icon(icon, size: 17.r),
+    ),
+  );
 
   void _toggleFavorite(
     BuildContext context,
@@ -548,6 +599,117 @@ class StoreImage extends StatelessWidget {
       size: 32.r,
     ),
   );
+}
+
+class FloatingCartButton extends StatelessWidget {
+  const FloatingCartButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = Get.find<CartController>();
+
+    return AnimatedBuilder(
+      animation: AppRoute.router.routeInformationProvider,
+      builder: (context, _) {
+        final path = AppRoute.router.routeInformationProvider.value.uri.path;
+        return Obx(() {
+          final itemCount = cart.itemCount;
+          if (itemCount == 0 ||
+              path == AppRoute.cartScreen ||
+              path == AppRoute.checkoutScreen) {
+            return const SizedBox.shrink();
+          }
+
+          return Material(
+            color: AppColors.cartAction,
+            borderRadius: BorderRadius.circular(18.r),
+            elevation: 8,
+            shadowColor: AppColors.ink.withValues(alpha: .2),
+            child: InkWell(
+              onTap: () => context.push(AppRoute.cartScreen),
+              borderRadius: BorderRadius.circular(18.r),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 9.h),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 38.r,
+                          height: 38.r,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.shopping_bag_outlined,
+                            color: AppColors.cartAction,
+                            size: 21.r,
+                          ),
+                        ),
+                        Positioned(
+                          right: -4.w,
+                          top: -5.h,
+                          child: Container(
+                            constraints: BoxConstraints(minWidth: 18.r),
+                            height: 18.r,
+                            padding: EdgeInsets.symmetric(horizontal: 4.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.ink,
+                              borderRadius: BorderRadius.circular(10.r),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '$itemCount',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9.sp,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    9.horizontalSpace,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$itemCount ${itemCount == 1 ? 'item' : 'items'} in bag',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        2.verticalSpace,
+                        Text(
+                          'View bag',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: .85),
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
 }
 
 String money(num value) => '৳${value.round().toString()}';

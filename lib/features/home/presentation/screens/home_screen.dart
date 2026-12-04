@@ -314,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => context.go(AppRoute.dealsScreen),
         ),
         SizedBox(
-          height: 322.h,
+          height: 350.h,
           child: ListView.separated(
             padding: EdgeInsets.symmetric(horizontal: 19.w),
             scrollDirection: Axis.horizontal,
@@ -372,7 +372,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () => context.go('/shop'),
         ),
         SizedBox(
-          height: 322.h,
+          height: 350.h,
           child: ListView.separated(
             padding: EdgeInsets.symmetric(horizontal: 19.w),
             scrollDirection: Axis.horizontal,

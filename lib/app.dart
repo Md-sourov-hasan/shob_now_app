@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
 import 'package:shob_now_app/core/common/widgets/app_snackbar.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
@@ -64,6 +65,16 @@ class ResponsiveWrapper extends StatelessWidget {
         ),
       );
     }
-    return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          left: 16.w,
+          bottom: 108.h,
+          child: const FloatingCartButton(),
+        ),
+      ],
+    );
   }
 }
