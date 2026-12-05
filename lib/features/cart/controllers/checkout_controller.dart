@@ -9,7 +9,7 @@ class CheckoutController extends GetxController {
   final CartController cart;
   final ApiClient _api = ApiClient();
   final RxBool isSubmitting = false.obs;
-  final RxString selectedPayment = 'CALL_CONFIRMATION'.obs;
+  final RxString selectedPayment = 'CASH_ON_DELIVERY'.obs;
   final RxString orderNumber = ''.obs;
 
   Future<String?> placeOrder({required String name, required String phone, required String address, required String city, String? area, String? email}) async {

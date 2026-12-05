@@ -39,7 +39,7 @@ class CartScreen extends StatelessWidget {
                       child: FilledButton(
                         onPressed: () => context.push(AppRoute.checkoutScreen),
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.cartAction,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14.r),
                           ),
@@ -145,9 +145,9 @@ class CartScreen extends StatelessWidget {
   Widget _deliveryProgress(CartController cart) => Container(
     padding: EdgeInsets.all(14.r),
     decoration: BoxDecoration(
-      color: AppColors.primaryPale,
+      color: AppColors.cartAction.withValues(alpha: .07),
       borderRadius: BorderRadius.circular(15.r),
-      border: Border.all(color: AppColors.primaryBorder),
+      border: Border.all(color: AppColors.cartAction.withValues(alpha: .2)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,8 +168,8 @@ class CartScreen extends StatelessWidget {
           child: LinearProgressIndicator(
             value: cart.freeDeliveryProgress,
             minHeight: 7.h,
-            color: AppColors.primary,
-            backgroundColor: const Color(0xFFF5DCE8),
+            color: AppColors.cartAction,
+            backgroundColor: AppColors.cartAction.withValues(alpha: .16),
           ),
         ),
         6.verticalSpace,

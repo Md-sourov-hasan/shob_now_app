@@ -44,106 +44,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     final cart = Get.find<CartController>();
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
             const StorefrontHeader(showBack: true, title: 'Checkout'),
+            _checkoutSteps(),
             Expanded(
               child: Obx(() {
                 if (cart.items.isEmpty) return _emptyCart(context);
                 return Form(
                   key: _formKey,
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(19.w, 5.h, 19.w, 130.h),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: ListView(
+                    padding: EdgeInsets.fromLTRB(19.w, 12.h, 19.w, 28.h),
                     children: [
-                      _sectionTitle(
-                        'Delivery details',
-                        Icons.location_on_outlined,
-                      ),
-                      12.verticalSpace,
-                      _field(_name, 'Full name', validator: _required),
-                      _field(
-                        _phone,
-                        'Phone number',
-                        keyboard: TextInputType.phone,
-                        validator: _phoneValidator,
-                      ),
-                      _field(
-                        _email,
-                        'Email (optional)',
-                        keyboard: TextInputType.emailAddress,
-                        validator: _emailValidator,
-                      ),
-                      _field(
-                        _address,
-                        'Street address',
-                        maxLines: 2,
-                        validator: _required,
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _field(_city, 'City', validator: _required),
-                          ),
-                          10.horizontalSpace,
-                          Expanded(child: _field(_area, 'Area (optional)')),
-                        ],
-                      ),
+                      _deliveryCard(),
                       14.verticalSpace,
-                      _sectionTitle(
-                        'Payment method',
-                        Icons.account_balance_wallet_outlined,
-                      ),
-                      10.verticalSpace,
-                      _paymentChoice(
-                        'CALL_CONFIRMATION',
-                        'Call to confirm',
-                        'Pay after we confirm your order',
-                        Icons.phone_in_talk_outlined,
-                      ),
-                      _paymentChoice(
-                        'BKASH',
-                        'bKash',
-                        'Mobile financial service',
-                        Icons.account_balance_wallet_outlined,
-                      ),
-                      _paymentChoice(
-                        'NAGAD',
-                        'Nagad',
-                        'Mobile financial service',
-                        Icons.account_balance_wallet_outlined,
-                      ),
-                      _paymentChoice(
-                        'ROCKET',
-                        'Rocket',
-                        'Mobile financial service',
-                        Icons.account_balance_wallet_outlined,
-                      ),
+                      _cashOnDeliveryCard(),
                       18.verticalSpace,
-                      Container(
-                        padding: EdgeInsets.all(15.r),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPale,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          children: [
-                            _priceRow('Items', money(cart.subtotal)),
-                            9.verticalSpace,
-                            _priceRow(
-                              'Delivery',
-                              cart.delivery == 0
-                                  ? 'FREE'
-                                  : money(cart.delivery),
-                            ),
-                            const Divider(
-                              height: 22,
-                              color: AppColors.primaryBorder,
-                            ),
-                            _priceRow('Total', money(cart.total), bold: true),
-                          ],
-                        ),
-                      ),
+                      _orderSummaryCard(cart),
                       16.verticalSpace,
                       Obx(
                         () => SizedBox(
@@ -153,7 +75,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 ? null
                                 : _submit,
                             style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: AppColors.cartAction,
+                              foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14.r),
                               ),
@@ -168,7 +91,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'Place order · ${money(cart.total)}',
+                                    'Place order - ${money(cart.total)}',
                                     style: TextStyle(
                                       fontSize: 13.sp,
                                       fontWeight: FontWeight.w800,
@@ -188,6 +111,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                       ),
                     ],
+                      ),
+                    ),
                   ),
                 );
               }),
@@ -197,6 +122,163 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
     );
   }
+
+  Widget _checkoutSteps() => Padding(
+    padding: EdgeInsets.fromLTRB(22.w, 2.h, 22.w, 10.h),
+    child: Row(
+      children: [
+        _step('1', 'Bag', complete: true),
+        Expanded(child: Container(height: 1, color: AppColors.cartAction.withValues(alpha: .35))),
+        _step('2', 'Delivery', active: true),
+        Expanded(child: Container(height: 1, color: AppColors.divider)),
+        _step('3', 'Confirm'),
+      ],
+    ),
+  );
+
+  Widget _step(String number, String label, {bool active = false, bool complete = false}) =>
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 25.r,
+            height: 25.r,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: active || complete ? AppColors.cartAction : Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: active || complete ? AppColors.cartAction : AppColors.divider,
+              ),
+            ),
+            child: complete
+                ? Icon(Icons.check_rounded, size: 15.r, color: Colors.white)
+                : Text(number, style: TextStyle(color: active ? Colors.white : AppColors.muted, fontSize: 10.sp, fontWeight: FontWeight.w800)),
+          ),
+          6.horizontalSpace,
+          Text(label, style: TextStyle(color: active ? AppColors.ink : AppColors.muted, fontSize: 10.sp, fontWeight: active ? FontWeight.w800 : FontWeight.w600)),
+          8.horizontalSpace,
+        ],
+      );
+
+  Widget _panel({required Widget child}) => Container(
+    padding: EdgeInsets.all(16.r),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18.r),
+      border: Border.all(color: AppColors.primaryBorder),
+      boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: .025), blurRadius: 16, offset: const Offset(0, 5))],
+    ),
+    child: child,
+  );
+
+  Widget _deliveryCard() => _panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle('Delivery details', Icons.location_on_outlined),
+        5.verticalSpace,
+        Text('Where should we deliver your order?', style: TextStyle(color: AppColors.muted, fontSize: 10.sp)),
+        16.verticalSpace,
+        _field(_name, 'Full name', validator: _required),
+        _field(_phone, 'Phone number', keyboard: TextInputType.phone, validator: _phoneValidator),
+        _field(_email, 'Email address (optional)', keyboard: TextInputType.emailAddress, validator: _emailValidator),
+        _field(_address, 'Street address', maxLines: 2, validator: _required),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: _field(_city, 'City', validator: _required)),
+            10.horizontalSpace,
+            Expanded(child: _field(_area, 'Area (optional)')),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _cashOnDeliveryCard() => _panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle('Payment method', Icons.account_balance_wallet_outlined),
+        5.verticalSpace,
+        Text('One simple, secure way to pay.', style: TextStyle(color: AppColors.muted, fontSize: 10.sp)),
+        14.verticalSpace,
+        Container(
+          padding: EdgeInsets.all(13.r),
+          decoration: BoxDecoration(
+            color: AppColors.cartAction.withValues(alpha: .055),
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(color: AppColors.cartAction.withValues(alpha: .28)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42.r,
+                height: 42.r,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12.r)),
+                child: Icon(Icons.payments_outlined, color: AppColors.cartAction, size: 23.r),
+              ),
+              11.horizontalSpace,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Cash on delivery', style: TextStyle(color: AppColors.ink, fontSize: 12.sp, fontWeight: FontWeight.w800)),
+                    4.verticalSpace,
+                    Text('Pay in cash when your order arrives', style: TextStyle(color: AppColors.muted, fontSize: 9.sp)),
+                  ],
+                ),
+              ),
+              Icon(Icons.check_circle_rounded, color: AppColors.cartAction, size: 21.r),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _orderSummaryCard(CartController cart) => _panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _sectionTitle('Order summary', Icons.shopping_bag_outlined),
+            const Spacer(),
+            Text('${cart.itemCount} ${cart.itemCount == 1 ? 'item' : 'items'}', style: TextStyle(color: AppColors.muted, fontSize: 10.sp)),
+          ],
+        ),
+        14.verticalSpace,
+        ...cart.items.values.map((line) => Padding(
+          padding: EdgeInsets.only(bottom: 12.h),
+          child: Row(
+            children: [
+              Container(
+                width: 34.r,
+                height: 34.r,
+                decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(10.r)),
+                child: Icon(Icons.spa_outlined, size: 17.r, color: AppColors.cartAction),
+              ),
+              9.horizontalSpace,
+              Expanded(
+                child: Text('${line.product.name}  × ${line.quantity}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.text, fontSize: 10.sp, fontWeight: FontWeight.w600)),
+              ),
+              8.horizontalSpace,
+              Text(money(line.total), style: TextStyle(color: AppColors.ink, fontSize: 10.sp, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        )),
+        const Divider(height: 1, color: AppColors.divider),
+        12.verticalSpace,
+        _priceRow('Subtotal', money(cart.subtotal)),
+        9.verticalSpace,
+        _priceRow('Delivery', cart.delivery == 0 ? 'FREE' : money(cart.delivery)),
+        const Divider(height: 22, color: AppColors.divider),
+        _priceRow('Total to pay', money(cart.total), bold: true),
+      ],
+    ),
+  );
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -288,7 +370,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           16.verticalSpace,
           FilledButton(
             onPressed: () => context.go(AppRoute.categoriesScreen),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.cartAction),
             child: const Text('Explore categories'),
           ),
         ],
@@ -298,7 +380,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _sectionTitle(String text, IconData icon) => Row(
     children: [
-      Icon(icon, color: AppColors.primary, size: 19.r),
+      Container(
+        width: 31.r,
+        height: 31.r,
+        decoration: BoxDecoration(
+          color: AppColors.cartAction.withValues(alpha: .09),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Icon(icon, color: AppColors.cartAction, size: 17.r),
+      ),
       8.horizontalSpace,
       Text(
         text,
@@ -329,7 +419,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         labelText: label,
         labelStyle: TextStyle(color: AppColors.muted, fontSize: 11.sp),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.background,
         contentPadding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 13.h),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
@@ -341,67 +431,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderSide: const BorderSide(color: AppColors.cartAction, width: 1.4),
         ),
       ),
     ),
   );
-
-  Widget _paymentChoice(
-    String value,
-    String title,
-    String subtitle,
-    IconData icon,
-  ) => Obx(() {
-    final selected = _checkout.selectedPayment.value == value;
-    return GestureDetector(
-      onTap: () => _checkout.selectedPayment.value = value,
-      child: Container(
-        margin: EdgeInsets.only(bottom: 8.h),
-        padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryPale : Colors.white,
-          borderRadius: BorderRadius.circular(13.r),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.divider,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.primary, size: 20.r),
-            10.horizontalSpace,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  3.verticalSpace,
-                  Text(
-                    subtitle,
-                    style: TextStyle(color: AppColors.muted, fontSize: 9.sp),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_off_rounded,
-              color: selected ? AppColors.primary : AppColors.subtle,
-              size: 18.r,
-            ),
-          ],
-        ),
-      ),
-    );
-  });
 
   Widget _priceRow(String title, String amount, {bool bold = false}) => Row(
     children: [
@@ -417,7 +451,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       Text(
         amount,
         style: TextStyle(
-          color: bold ? AppColors.primary : AppColors.text,
+          color: bold ? AppColors.cartAction : AppColors.text,
           fontSize: bold ? 15.sp : 11.sp,
           fontWeight: FontWeight.w800,
         ),
