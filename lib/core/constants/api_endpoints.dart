@@ -6,7 +6,7 @@ class ApiEndpoints {
 
   static const String apiVersionPath = '/api/v1';
   static const String _configuredOrigin = String.fromEnvironment('API_ORIGIN');
-  static const String _physicalAndroidOrigin = 'http://192.168.0.101:4101';
+  static const String _physicalAndroidOrigin = 'http://192.168.0.100:4101';
 
   /// Set with `--dart-define=API_ORIGIN=http://<host>:4101` for a physical phone.
   static String get origin {
