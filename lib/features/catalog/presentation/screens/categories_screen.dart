@@ -151,6 +151,7 @@ class CategoriesScreen extends StatelessWidget {
                 ),
               ),
             ),
+            SliverToBoxAdapter(child: SizedBox(height: 120.h)),
           ],
         ),
       ),

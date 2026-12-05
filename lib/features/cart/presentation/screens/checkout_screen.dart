@@ -54,7 +54,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 return Form(
                   key: _formKey,
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(19.w, 5.h, 19.w, 24.h),
+                    padding: EdgeInsets.fromLTRB(19.w, 5.h, 19.w, 130.h),
                     children: [
                       _sectionTitle(
                         'Delivery details',

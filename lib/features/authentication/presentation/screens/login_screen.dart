@@ -120,6 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
+                SliverToBoxAdapter(child: SizedBox(height: 130.h)),
               ],
             ),
           ),
@@ -500,7 +501,8 @@ class _LoginScreenState extends State<LoginScreen> {
           Expanded(
             child: Padding(
               padding: EdgeInsets.all(22.r),
-              child: Column(
+              child: SingleChildScrollView(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
@@ -593,7 +595,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const Spacer(),
                   Center(
                     child: Text(
                       'The code is valid for a limited time.',
@@ -606,7 +607,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: const Text('Resend verification code'),
                     ),
                   ),
+                  SizedBox(height: 130.h),
                 ],
+                ),
               ),
             ),
           ),

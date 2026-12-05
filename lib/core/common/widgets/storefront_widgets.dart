@@ -620,88 +620,102 @@ class FloatingCartButton extends StatelessWidget {
             return const SizedBox.shrink();
           }
 
-          return Material(
-            color: AppColors.cartAction,
-            borderRadius: BorderRadius.circular(18.r),
-            elevation: 8,
-            shadowColor: AppColors.ink.withValues(alpha: .2),
-            child: InkWell(
-              onTap: () => context.push(AppRoute.cartScreen),
+          return DecoratedBox(
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18.r),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 9.h),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 38.r,
-                          height: 38.r,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.shopping_bag_outlined,
-                            color: AppColors.cartAction,
-                            size: 21.r,
-                          ),
-                        ),
-                        Positioned(
-                          right: -4.w,
-                          top: -5.h,
-                          child: Container(
-                            constraints: BoxConstraints(minWidth: 18.r),
-                            height: 18.r,
-                            padding: EdgeInsets.symmetric(horizontal: 4.w),
-                            decoration: BoxDecoration(
-                              color: AppColors.ink,
-                              borderRadius: BorderRadius.circular(10.r),
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 1.5,
-                              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: .18),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Material(
+              color: AppColors.cartAction,
+              borderRadius: BorderRadius.circular(18.r),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => AppRoute.router.push(AppRoute.cartScreen),
+                borderRadius: BorderRadius.circular(18.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 13.w,
+                    vertical: 9.h,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: 38.r,
+                            height: 38.r,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
                             ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              '$itemCount',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
+                            child: Icon(
+                              Icons.shopping_bag_outlined,
+                              color: AppColors.cartAction,
+                              size: 21.r,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    9.horizontalSpace,
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$itemCount ${itemCount == 1 ? 'item' : 'items'} in bag',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.w800,
+                          Positioned(
+                            right: -4.w,
+                            top: -5.h,
+                            child: Container(
+                              constraints: BoxConstraints(minWidth: 18.r),
+                              height: 18.r,
+                              padding: EdgeInsets.symmetric(horizontal: 4.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.ink,
+                                borderRadius: BorderRadius.circular(10.r),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.5,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '$itemCount',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9.sp,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                        2.verticalSpace,
-                        Text(
-                          'View bag',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: .85),
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.w600,
+                        ],
+                      ),
+                      9.horizontalSpace,
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$itemCount ${itemCount == 1 ? 'item' : 'items'} in bag',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          2.verticalSpace,
+                          Text(
+                            'View bag',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: .85),
+                              fontSize: 9.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

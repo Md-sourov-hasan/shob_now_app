@@ -28,7 +28,7 @@ class DealsScreen extends StatelessWidget {
                   );
                 }
                 return GridView.builder(
-                  padding: EdgeInsets.fromLTRB(19.w, 0, 19.w, 24.h),
+                  padding: EdgeInsets.fromLTRB(19.w, 0, 19.w, 130.h),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 11.w,

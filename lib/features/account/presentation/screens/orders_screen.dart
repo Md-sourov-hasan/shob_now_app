@@ -85,7 +85,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   );
                 }
                 return ListView.separated(
-                  padding: EdgeInsets.all(18.r),
+                  padding: EdgeInsets.fromLTRB(18.r, 18.r, 18.r, 130.h),
                   itemCount: orders.length,
                   separatorBuilder: (_, __) => 10.verticalSpace,
                   itemBuilder: (context, index) => _orderCard(orders[index]),

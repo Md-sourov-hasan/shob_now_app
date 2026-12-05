@@ -51,15 +51,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final store = Get.find<StorefrontController>();
     return Scaffold(
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: 74.h),
-        child: FloatingActionButton(
-          tooltip: 'AI Assistant',
-          shape: const CircleBorder(),
-          onPressed: () => context.push(AppRoute.assistantScreen),
-          child: const Icon(Icons.auto_awesome_rounded),
-        ),
-      ),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(

@@ -24,7 +24,7 @@ class CartScreen extends StatelessWidget {
               child: Obx(() {
                 if (cart.items.isEmpty) return _emptyBag(context);
                 return ListView(
-                  padding: EdgeInsets.fromLTRB(19.w, 6.h, 19.w, 22.h),
+                  padding: EdgeInsets.fromLTRB(19.w, 6.h, 19.w, 130.h),
                   children: [
                     _deliveryProgress(cart),
                     16.verticalSpace,

@@ -74,6 +74,24 @@ class ResponsiveWrapper extends StatelessWidget {
           bottom: 108.h,
           child: const FloatingCartButton(),
         ),
+        Positioned(
+          right: 16.w,
+          bottom: 108.h,
+          // No `tooltip` here: this widget lives above the Navigator, so there
+          // is no Overlay for a Tooltip and it would throw (red error box).
+          child: FloatingActionButton(
+            heroTag: null,
+            shape: const CircleBorder(),
+            onPressed: () {
+              if (AppRoute.router.routeInformationProvider.value.uri.path ==
+                  AppRoute.assistantScreen) {
+                return;
+              }
+              AppRoute.router.push(AppRoute.assistantScreen);
+            },
+            child: const Icon(Icons.auto_awesome_rounded),
+          ),
+        ),
       ],
     );
   }

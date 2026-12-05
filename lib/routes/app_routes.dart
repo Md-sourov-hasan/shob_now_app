@@ -116,7 +116,10 @@ class AppRoute {
       GoRoute(
         path: assistantScreen,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, __) => const AssistantScreen(),
+        pageBuilder: (_, state) => NoTransitionPage<void>(
+          key: state.pageKey,
+          child: const AssistantScreen(),
+        ),
       ),
       GoRoute(
         path: '/products/:slug',
