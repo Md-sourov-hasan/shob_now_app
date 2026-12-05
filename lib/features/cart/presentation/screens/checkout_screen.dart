@@ -20,7 +20,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _city = TextEditingController(text: 'Dhaka');
+  final _city = TextEditingController();
   final _email = TextEditingController();
   final _area = TextEditingController();
   late final CheckoutController _checkout;
@@ -54,7 +54,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 return Form(
                   key: _formKey,
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(19.w, 5.h, 19.w, 24.h),
+                    padding: EdgeInsets.fromLTRB(19.w, 5.h, 19.w, 130.h),
                     children: [
                       _sectionTitle(
                         'Delivery details',
@@ -210,13 +210,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
     if (!mounted) return;
     if (error != null) {
-      Get.snackbar(
-        'Could not place order',
-        error,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: EdgeInsets.all(14.r),
-        duration: const Duration(seconds: 4),
-      );
       return;
     }
     await showDialog<void>(

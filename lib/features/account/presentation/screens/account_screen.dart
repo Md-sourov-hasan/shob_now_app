@@ -25,14 +25,14 @@ class AccountScreen extends StatelessWidget {
         ]));
       }))),
       SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 8.h), child: Text('YOUR SHOPPING', style: TextStyle(color: AppColors.muted, fontSize: 10.sp, fontWeight: FontWeight.w800, letterSpacing: 1)))),
-      SliverToBoxAdapter(child: _menu(context, Icons.receipt_long_outlined, 'My orders', 'Track orders and view your purchases', () => auth.isSignedIn ? context.push('/orders') : context.push(AppRoute.loginScreen))),
+      SliverToBoxAdapter(child: _menu(context, Icons.receipt_long_outlined, 'My orders', 'Track orders and view your purchases', () => context.push('/orders'))),
       SliverToBoxAdapter(child: _menu(context, Icons.location_on_outlined, 'Delivery addresses', 'Manage where we deliver', () => _showMessage('Add an address during checkout.'))),
-      SliverToBoxAdapter(child: _menu(context, Icons.favorite_border_rounded, 'Saved favourites', 'Products you have saved', () => context.go(AppRoute.wishlistScreen))),
+      SliverToBoxAdapter(child: _menu(context, Icons.favorite_border_rounded, 'Saved favourites', 'Products you have saved', () => auth.isSignedIn ? context.go(AppRoute.wishlistScreen) : context.push('${AppRoute.loginScreen}?returnTo=${Uri.encodeComponent(AppRoute.wishlistScreen)}'))),
       SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 8.h), child: Text('HELP & SUPPORT', style: TextStyle(color: AppColors.muted, fontSize: 10.sp, fontWeight: FontWeight.w800, letterSpacing: 1)))),
       SliverToBoxAdapter(child: _menu(context, Icons.chat_bubble_outline_rounded, 'Customer support', 'We’re happy to help', () => _showMessage('Contact support@shobnow.com'))),
       SliverToBoxAdapter(child: _menu(context, Icons.security_outlined, 'Privacy & security', 'Your account and personal information', () => _showMessage('Your information is protected.'))),
       SliverToBoxAdapter(child: _menu(context, Icons.info_outline_rounded, 'About ShobNow', 'Beauty, skincare and jewelry', () => _showMessage('ShobNow — beauty picked for you.'))),
-      SliverToBoxAdapter(child: Obx(() => auth.isSignedIn ? Padding(padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h), child: OutlinedButton.icon(onPressed: () { auth.signOut(); Get.snackbar('Signed out', 'You have been signed out.'); }, style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, minimumSize: Size(double.infinity, 46.h), side: const BorderSide(color: AppColors.primaryBorder), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13.r))), icon: const Icon(Icons.logout_rounded), label: const Text('Sign out'))) : SizedBox(height: 28.h))),
+      SliverToBoxAdapter(child: Obx(() => auth.isSignedIn ? Padding(padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 130.h), child: OutlinedButton.icon(onPressed: () async { final error = await auth.signOut(); if (error != null) return; Get.snackbar('Signed out', 'You have been signed out.', snackPosition: SnackPosition.BOTTOM); }, style: OutlinedButton.styleFrom(foregroundColor: AppColors.primary, minimumSize: Size(double.infinity, 46.h), side: const BorderSide(color: AppColors.primaryBorder), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13.r))), icon: const Icon(Icons.logout_rounded), label: const Text('Sign out'))) : SizedBox(height: 130.h))),
     ])));
   }
 

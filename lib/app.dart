@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
+import 'package:shob_now_app/core/common/widgets/app_snackbar.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
 import 'package:shob_now_app/routes/app_routes.dart';
@@ -9,6 +11,7 @@ class ShobNowApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      scaffoldMessengerKey: AppSnackbar.messengerKey,
       title: 'ShobNow',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -30,8 +33,12 @@ class ShobNowApp extends StatelessWidget {
         ),
       ),
       routerConfig: AppRoute.router,
-      builder: (context, child) =>
-          ResponsiveWrapper(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppSnackbar.flushPending();
+        });
+        return ResponsiveWrapper(child: child ?? const SizedBox.shrink());
+      },
     );
   }
 }
@@ -58,6 +65,34 @@ class ResponsiveWrapper extends StatelessWidget {
         ),
       );
     }
-    return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          left: 16.w,
+          bottom: 108.h,
+          child: const FloatingCartButton(),
+        ),
+        Positioned(
+          right: 16.w,
+          bottom: 108.h,
+          // No `tooltip` here: this widget lives above the Navigator, so there
+          // is no Overlay for a Tooltip and it would throw (red error box).
+          child: FloatingActionButton(
+            heroTag: null,
+            shape: const CircleBorder(),
+            onPressed: () {
+              if (AppRoute.router.routeInformationProvider.value.uri.path ==
+                  AppRoute.assistantScreen) {
+                return;
+              }
+              AppRoute.router.push(AppRoute.assistantScreen);
+            },
+            child: const Icon(Icons.auto_awesome_rounded),
+          ),
+        ),
+      ],
+    );
   }
 }
