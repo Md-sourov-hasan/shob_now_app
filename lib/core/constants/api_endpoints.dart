@@ -38,6 +38,7 @@ class ApiEndpoints {
 
   // Orders
   static const String orders = '/orders';
+  static const String createOrder = '/orders';
 
   // Assistant
   static const String assistantChat = '/assistant/chat';

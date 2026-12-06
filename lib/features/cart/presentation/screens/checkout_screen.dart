@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get/get.dart';
+import 'package:shob_now_app/core/common/widgets/app_snackbar.dart';
 import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
@@ -292,6 +293,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
     if (!mounted) return;
     if (error != null) {
+      AppSnackbar.showApiError(error, title: 'Could not place order');
       return;
     }
     await showDialog<void>(
