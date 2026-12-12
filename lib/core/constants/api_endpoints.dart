@@ -1,19 +1,15 @@
-import 'dart:io';
-
 /// Central API origin and route paths used by the mobile app.
 class ApiEndpoints {
   ApiEndpoints._();
 
   static const String apiVersionPath = '/api/v1';
   static const String _configuredOrigin = String.fromEnvironment('API_ORIGIN');
-  static const String _physicalAndroidOrigin = 'http://192.168.0.100:4101';
+  static const String _defaultOrigin = 'https://shobnowbackend.onrender.com';
 
-  /// Set with `--dart-define=API_ORIGIN=http://<host>:4101` for a physical phone.
+  /// Can be overridden with `--dart-define=API_ORIGIN=<origin>`.
   static String get origin {
     if (_configuredOrigin.isNotEmpty) return _configuredOrigin;
-    return Platform.isAndroid
-        ? _physicalAndroidOrigin
-        : 'http://localhost:4101';
+    return _defaultOrigin;
   }
 
   static String get baseUrl => '$origin$apiVersionPath';

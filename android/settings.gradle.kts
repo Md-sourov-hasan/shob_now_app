@@ -12,6 +12,8 @@ pluginManagement {
 
     repositories {
         google()
+        // Google's Maven Central mirror avoids Cloudflare 403 responses on some networks.
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         gradlePluginPortal()
     }
