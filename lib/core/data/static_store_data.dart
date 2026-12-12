@@ -1,0 +1,322 @@
+import 'package:shob_now_app/features/catalog/models/store_product.dart';
+import 'package:shob_now_app/features/home/models/store_banner.dart';
+import 'package:shob_now_app/features/home/models/store_brand.dart';
+
+/// Local demo content used by the app without making network requests.
+class StaticStoreData {
+  StaticStoreData._();
+
+  static const List<StoreProduct> products = [
+    StoreProduct(
+      id: 'product-skin1004-centella',
+      slug: 'skin1004-centella-ampoule',
+      name: 'Madagascar Centella Ampoule',
+      category: 'Skincare',
+      brand: 'SKIN1004',
+      image: 'assets/images/products/prod-green-jar.jpg',
+      price: 1850,
+      salePrice: 1590,
+      rating: 4.8,
+      reviewCount: 126,
+      stock: 24,
+      isFeatured: true,
+      description:
+          'A lightweight calming ampoule for a simple daily skincare routine.',
+    ),
+    StoreProduct(
+      id: 'product-cosrx-snail',
+      slug: 'cosrx-snail-mucin-essence',
+      name: 'Advanced Snail 96 Mucin Essence',
+      category: 'Skincare',
+      brand: 'COSRX',
+      image: 'assets/images/products/prod-red-jars.jpg',
+      price: 2200,
+      salePrice: 1950,
+      rating: 4.7,
+      reviewCount: 94,
+      stock: 18,
+      isFeatured: true,
+      description:
+          'A hydrating essence to add a comfortable layer to your routine.',
+    ),
+    StoreProduct(
+      id: 'product-beauty-joseon',
+      slug: 'beauty-of-joseon-relief-sun',
+      name: 'Relief Sun Rice + Probiotics',
+      category: 'Skincare',
+      brand: 'Beauty of Joseon',
+      image: 'assets/images/products/prod-peach-colvea.jpg',
+      price: 1650,
+      rating: 4.9,
+      reviewCount: 210,
+      stock: 32,
+      isFeatured: true,
+      description: 'A daily sunscreen with a light, comfortable finish.',
+    ),
+    StoreProduct(
+      id: 'product-purito-cleanser',
+      slug: 'purito-from-green-cleanser',
+      name: 'From Green Cleansing Oil',
+      category: 'Skincare',
+      brand: 'PURITO',
+      image: 'assets/images/products/prod-green-jar.jpg',
+      price: 1750,
+      salePrice: 1490,
+      rating: 4.6,
+      reviewCount: 57,
+      stock: 15,
+      description: 'A gentle first cleanse for the end of the day.',
+    ),
+    StoreProduct(
+      id: 'product-missha-essence',
+      slug: 'missha-time-revolution-essence',
+      name: 'Time Revolution Essence',
+      category: 'Skincare',
+      brand: 'MISSHA',
+      image: 'assets/images/products/prod-bien-pink.jpg',
+      price: 2450,
+      rating: 4.5,
+      reviewCount: 68,
+      stock: 11,
+      description: 'A lightweight essence for a multi-step skincare routine.',
+    ),
+    StoreProduct(
+      id: 'product-iunik-serum',
+      slug: 'iunik-propolis-serum',
+      name: 'Propolis Vitamin Synergy Serum',
+      category: 'Skincare',
+      brand: 'iUNIK',
+      image: 'assets/images/products/prod-peach-colvea.jpg',
+      price: 1550,
+      salePrice: 1350,
+      rating: 4.6,
+      reviewCount: 42,
+      stock: 20,
+      description: 'A daily serum with a smooth, easy-to-layer texture.',
+    ),
+    StoreProduct(
+      id: 'product-nature-republic-aloe',
+      slug: 'nature-republic-aloe-gel',
+      name: 'Soothing & Moisture Aloe Vera Gel',
+      category: 'Body Care',
+      brand: 'Nature Republic',
+      image: 'assets/images/products/prod-green-jar.jpg',
+      price: 850,
+      rating: 4.4,
+      reviewCount: 39,
+      stock: 28,
+      description: 'A refreshing gel moisturizer for everyday use.',
+    ),
+    StoreProduct(
+      id: 'product-carenel-lip',
+      slug: 'carenel-lip-night-mask',
+      name: 'Berry Lip Night Mask',
+      category: 'Lip Care',
+      brand: 'Carenel',
+      image: 'assets/images/products/prod-red-jars.jpg',
+      price: 650,
+      salePrice: 550,
+      rating: 4.7,
+      reviewCount: 73,
+      stock: 41,
+      description: 'An overnight lip mask for a soft-feeling finish.',
+    ),
+  ];
+
+  static const List<StoreCategory> categories = [
+    StoreCategory(
+      id: 'cat-skincare',
+      name: 'Skincare',
+      slug: 'skincare',
+      image: 'assets/images/categories/cat-skincare.png',
+      productCount: 4,
+    ),
+    StoreCategory(
+      id: 'cat-makeup',
+      name: 'Makeup',
+      slug: 'makeup',
+      image: 'assets/images/categories/cat-makeup.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-haircare',
+      name: 'Hair Care',
+      slug: 'haircare',
+      image: 'assets/images/categories/cat-haircare.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-bodycare',
+      name: 'Body Care',
+      slug: 'bodycare',
+      image: 'assets/images/categories/cat-bodycare.png',
+      productCount: 1,
+    ),
+    StoreCategory(
+      id: 'cat-fragrance',
+      name: 'Fragrance',
+      slug: 'fragrance',
+      image: 'assets/images/categories/cat-fragrance.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-lipcare',
+      name: 'Lip Care',
+      slug: 'lipcare',
+      image: 'assets/images/categories/cat-lipcare.png',
+      productCount: 1,
+    ),
+    StoreCategory(
+      id: 'cat-personalcare',
+      name: 'Personal Care',
+      slug: 'personalcare',
+      image: 'assets/images/categories/cat-personalcare.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-babyproducts',
+      name: 'Baby Products',
+      slug: 'babyproducts',
+      image: 'assets/images/categories/cat-babyproducts.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-foodsupps',
+      name: 'Supplements',
+      slug: 'supplements',
+      image: 'assets/images/categories/cat-foodsupps.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-comboset',
+      name: 'Combo Sets',
+      slug: 'combo-sets',
+      image: 'assets/images/categories/cat-comboset.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-accessories',
+      name: 'Accessories',
+      slug: 'accessories',
+      image: 'assets/images/categories/cat-accessories.png',
+      productCount: 0,
+    ),
+    StoreCategory(
+      id: 'cat-bags',
+      name: 'Bags',
+      slug: 'bags',
+      image: 'assets/images/categories/cat-bags.png',
+      productCount: 0,
+    ),
+  ];
+
+  static const List<StoreBrand> brands = [
+    StoreBrand(
+      id: 'brand-skin1004',
+      name: 'SKIN1004',
+      slug: 'skin1004',
+      logo: 'assets/images/brands/top-brand-skin1004.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-cosrx',
+      name: 'COSRX',
+      slug: 'cosrx',
+      logo: 'assets/images/brands/top-brand-cosrx.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-beauty-joseon',
+      name: 'Beauty of Joseon',
+      slug: 'beauty-of-joseon',
+      logo: 'assets/images/brands/top-brand-beauty-of-joseon.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-purito',
+      name: 'PURITO',
+      slug: 'purito',
+      logo: 'assets/images/brands/top-brand-purito.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-missha',
+      name: 'MISSHA',
+      slug: 'missha',
+      logo: 'assets/images/brands/top-brand-missha.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-iunik',
+      name: 'iUNIK',
+      slug: 'iunik',
+      logo: 'assets/images/brands/top-brand-iunik.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-carenel',
+      name: 'Carenel',
+      slug: 'carenel',
+      logo: 'assets/images/brands/top-brand-carenel.png',
+      productCount: 1,
+    ),
+    StoreBrand(
+      id: 'brand-nature-republic',
+      name: 'Nature Republic',
+      slug: 'nature-republic',
+      logo: 'assets/images/brands/top-brand-nature-skin.png',
+      productCount: 1,
+    ),
+  ];
+
+  static const List<StoreBanner> banners = [
+    StoreBanner(
+      id: 'banner-skincare',
+      title: 'Your daily skincare edit',
+      subtitle: 'Simple picks for your routine',
+      image: 'assets/images/banners/banner-skincare.jpg',
+      targetUrl: 'skincare',
+      position: 1,
+    ),
+    StoreBanner(
+      id: 'banner-makeup',
+      title: 'A fresh makeup look',
+      subtitle: 'Find your everyday favourites',
+      image: 'assets/images/banners/banner-makeup.jpg',
+      targetUrl: 'makeup',
+      position: 2,
+    ),
+    StoreBanner(
+      id: 'banner-deals',
+      title: 'Beauty finds, better prices',
+      subtitle: 'Explore this week’s offers',
+      image: 'assets/images/banners/banner-august-deals.jpg',
+      targetUrl: 'deals',
+      position: 3,
+    ),
+  ];
+
+  static final List<Map<String, dynamic>> orders = [
+    {
+      'orderNumber': 'SN-STATIC-1002',
+      'status': 'Delivered',
+      'total': 2140,
+      'createdAt': '12 Dec 2026',
+    },
+    {
+      'orderNumber': 'SN-STATIC-1001',
+      'status': 'Processing',
+      'total': 1590,
+      'createdAt': '08 Dec 2026',
+    },
+  ];
+
+  static void addOrder({required String number, required double total}) {
+    orders.insert(0, {
+      'orderNumber': number,
+      'status': 'Processing',
+      'total': total,
+      'createdAt': '12 Dec 2026',
+    });
+  }
+}

@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:shob_now_app/core/common/widgets/storefront_widgets.dart';
-import 'package:shob_now_app/core/constants/api_endpoints.dart';
-import 'package:shob_now_app/core/services/api_client.dart';
+import 'package:shob_now_app/core/data/static_store_data.dart';
 import 'package:shob_now_app/core/utils/constants/colors.dart';
 import 'package:shob_now_app/core/utils/sizer.dart';
-import 'package:shob_now_app/features/authentication/controllers/auth_controller.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -15,24 +12,12 @@ class OrdersScreen extends StatefulWidget {
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  final ApiClient _api = ApiClient();
   late Future<dynamic> _orders;
 
   @override
   void initState() {
     super.initState();
-    _orders = _load();
-  }
-
-  Future<dynamic> _load() => _api.get(
-    ApiEndpoints.orders,
-    token: Get.find<AuthController>().accessToken.value,
-  );
-
-  @override
-  void dispose() {
-    _api.close();
-    super.dispose();
+    _orders = Future.value({'data': StaticStoreData.orders});
   }
 
   @override

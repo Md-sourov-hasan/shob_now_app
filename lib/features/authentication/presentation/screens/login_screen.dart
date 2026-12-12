@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Icon(Icons.lock_rounded, size: 12.r, color: _loginPink),
               6.horizontalSpace,
               Text(
-                'SECURE SIGN IN',
+                'STATIC DEMO',
                 style: TextStyle(
                   color: _loginInk,
                   fontSize: 8.sp,
@@ -529,7 +529,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   7.verticalSpace,
                   Text(
-                    'Enter the 6-digit code sent to ${widget.email ?? auth.pendingEmail.value}.',
+                    'Static demo mode: enter any 6-digit code to continue.',
                     style: TextStyle(
                       color: AppColors.muted,
                       fontSize: 12.sp,
@@ -597,14 +597,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   Center(
                     child: Text(
-                      'The code is valid for a limited time.',
+                      'No email is sent in static demo mode.',
                       style: TextStyle(color: AppColors.muted, fontSize: 10.sp),
                     ),
                   ),
                   Center(
                     child: TextButton(
                       onPressed: auth.isLoading.value ? null : _resendCode,
-                      child: const Text('Resend verification code'),
+                      child: const Text('Continue with demo code'),
                     ),
                   ),
                   SizedBox(height: 130.h),
@@ -639,12 +639,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (error != null) {
       return;
     }
-    if (auth.otpType.value == 'ACCOUNT_VERIFY' ||
-        auth.otpType.value == 'LOGIN') {
-      context.push(
-        '/verify-login?email=${Uri.encodeComponent(auth.pendingEmail.value)}&challengeId=${Uri.encodeComponent(auth.challengeId.value)}&returnTo=${Uri.encodeComponent(widget.returnTo ?? '')}',
-      );
-    }
+    Get.find<WishlistController>().savePendingFavorite();
+    context.go(widget.returnTo?.isNotEmpty == true ? widget.returnTo! : AppRoute.homeScreen);
   }
 
   Future<void> _verify(BuildContext context, AuthController auth) async {
@@ -696,8 +692,8 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     if (error != null) return;
     Get.snackbar(
-      'Code sent',
-      'Check your email for a new verification code.',
+      'Demo code ready',
+      'Enter any 6 digits to continue.',
       snackPosition: SnackPosition.BOTTOM,
       margin: EdgeInsets.all(14.r),
     );
